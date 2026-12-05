@@ -5,6 +5,7 @@ stages:
 
 build-job:
   stage: build
+# add the tag in GitLab instace for specific runner
   tags:
     - on-prem-runner
   script:
