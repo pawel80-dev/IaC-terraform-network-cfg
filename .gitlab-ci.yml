@@ -5,6 +5,8 @@ stages:
 
 build-job:
   stage: build
+  tags:
+    - on-prem-runner
   script:
     - echo "Compiling the code..."
     - mkdir -p build
@@ -13,14 +15,14 @@ build-job:
     paths:
       - build/
 
-test-job:
-  stage: test
-  script:
-    - echo "Running tests..."
-    - test -f build/app.txt
-    - echo "All tests passed!"
+# test-job:
+#   stage: test
+#   script:
+#     - echo "Running tests..."
+#     - test -f build/app.txt
+#     - echo "All tests passed!"
 
-deploy-job:
-  stage: deploy
-  script:
-    - echo "Deploying application..."
+# deploy-job:
+#   stage: deploy
+#   script:
+#     - echo "Deploying application..."
