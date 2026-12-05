@@ -5,13 +5,6 @@ Based on [Network as Code IOS-XE](https://netascode.cisco.com/docs/start/iosxe/i
 ![alt text](drawings/jenkins_pipeline_v03.png)  
 *NaC: generic design*  
 
-Grant Jenkins access to GitLab projects:  
-[Create a group access token](https://docs.gitlab.com/user/group/settings/group_access_tokens/#create-a-group-access-token/)  
-
-GitLab <-> Jenkins, webhook integration
-[Configure GitLab project](https://docs.gitlab.com/integration/jenkins/)  
-
-
 ## Add GitLab runner   
 ### Download and start a Podman container (GitLab runner)  
 Below command activates Podman's API socket for your current non-root user and sets it to start automatically when you log in  
@@ -46,7 +39,14 @@ podman exec -it ace230f99924 gitlab-runner register \
   --description "podman-runner1"
 ```  
 
-## Add Jenkins agent as Podman container   
+## Jenkins  
+Grant Jenkins access to GitLab projects:  
+[Create a group access token](https://docs.gitlab.com/user/group/settings/group_access_tokens/#create-a-group-access-token/)  
+
+GitLab <-> Jenkins, webhook integration
+[Configure GitLab project](https://docs.gitlab.com/integration/jenkins/)  
+
+### Add Jenkins agent as Podman container   
 • Navigate to Nodes. Go to **Manage Jenkins > Nodes** (or Manage Nodes and Clouds) and click **New Node**  
 • Name the agent. Enter a descriptive name (such as agent2_podman), select **Permanent Agent**, and click **Create**  
 • Set the root directory. Enter /home/jenkins/agent in the Remote root directory field  
