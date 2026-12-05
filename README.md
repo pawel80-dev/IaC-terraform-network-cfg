@@ -15,7 +15,9 @@ GitLab <-> Jenkins, webhook integration
 ## Add GitLab runner   
 ### Download and start a Podman container (GitLab runner)  
 Below command activates Podman's API socket for your current non-root user and sets it to start automatically when you log in  
-```systemctl --user enable --now podman.socket```  
+```
+systemctl --user enable --now podman.socket
+```  
 
 Start the container  
 ```
@@ -27,7 +29,22 @@ podman run -d \
   -v gitlab-runner-config:/etc/gitlab-runner \
   docker.io/gitlab/gitlab-runner:latest
 ```  
-
+### GitLab runner registration  
+Use a self-signed certificate from GitLab instance  
+```
+podman exec ace230f99924 sh -c 'mkdir -p /etc/gitlab-runner/certs && openssl s_client -showcerts -connect gitlab.homelab.com:443 </dev/null 2>/dev/null | openssl x509 -outform PEM > /etc/gitlab-runner/certs/gitlab.homelab.com.crt'
+```  
+Register the runner  
+```
+podman exec -it ace230f99924 gitlab-runner register \
+  --non-interactive \
+  --url "https://gitlab.homelab.com/" \
+  --token glrt-74qKOAQQYFlbqNbxfe9zp286MQp0OjEKdToxCw.01.121abm2zx \
+  --executor "docker" \
+  --docker-image alpine:latest \
+  --docker-pull-policy "if-not-present" \
+  --description "podman-runner1"
+```  
 
 
 ## Add Jenkins agent as Podman container   
@@ -39,7 +56,9 @@ podman run -d \
 • Copy the secret. Click Save, **click on your newly created node in the list**, and copy the secret key shown in the example command   
 
 Execute below command on Podman server:  
-```podman run -d --name agent2_podman --restart unless-stopped --init -v jenkins-agent-workdir:/home/jenkins/agent docker.io/jenkins/inbound-agent:latest -url http://jenkins.homelab.com:8080 -webSocket -secret a958e5d3aab0e68e4bfaf81915ed1d8dce20411c8e767c3b9585ec539ca00647 -name "agent2_podman"```  
+```
+podman run -d --name agent2_podman --restart unless-stopped --init -v jenkins-agent-workdir:/home/jenkins/agent docker.io/jenkins/inbound-agent:latest -url http://jenkins.homelab.com:8080 -webSocket -secret a958e5d3aab0e68e4bfaf81915ed1d8dce20411c8e767c3b9585ec539ca00647 -name "agent2_podman"
+```  
 
 > [!NOTE]
 > Usefull Podman commands:  
@@ -47,6 +66,7 @@ Execute below command on Podman server:
 > podman ps -a    # This command is used to show all the running and exited containers  
 > podman stop <container-name> # This command stops a running container  
 > podman rm <container-name>   # This command is used to delete a stopped container  
+> ```podman start <container-name / container-id>```  # start the container
 
 > [!NOTE]
 > Gitlab: check Webhooks send to Jenkins  
@@ -54,7 +74,8 @@ Execute below command on Podman server:
 
 Tools:
 - Github (single source of truth)  
-- GitLab (on-premise)  
+- GitLab (on-premise) 
+- GitLab runner (Podman container) 
 - Terraform provider for IOS-XE  
 - [Terraform Network-as-Code Cisco IOS-XE Module](https://github.com/netascode/terraform-iosxe-nac-iosxe)
 - Terraform cloud (for Terraform state)
