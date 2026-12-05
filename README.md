@@ -17,7 +17,20 @@ GitLab <-> Jenkins, webhook integration
 Below command activates Podman's API socket for your current non-root user and sets it to start automatically when you log in  
 ```systemctl --user enable --now podman.socket```  
 
-## Add Jenkins agent as Podman container:  
+Start the container  
+```
+podman run -d \
+  --name gitlab-runner \
+  --restart always \
+  --security-opt label=disable \
+  -v $XDG_RUNTIME_DIR/podman/podman.sock:/var/run/docker.sock \
+  -v gitlab-runner-config:/etc/gitlab-runner \
+  docker.io/gitlab/gitlab-runner:latest
+```  
+
+
+
+## Add Jenkins agent as Podman container   
 • Navigate to Nodes. Go to **Manage Jenkins > Nodes** (or Manage Nodes and Clouds) and click **New Node**  
 • Name the agent. Enter a descriptive name (such as agent2_podman), select **Permanent Agent**, and click **Create**  
 • Set the root directory. Enter /home/jenkins/agent in the Remote root directory field  
