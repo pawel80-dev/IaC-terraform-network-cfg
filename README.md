@@ -46,7 +46,6 @@ podman exec -it ace230f99924 gitlab-runner register \
   --description "podman-runner1"
 ```  
 
-
 ## Add Jenkins agent as Podman container   
 • Navigate to Nodes. Go to **Manage Jenkins > Nodes** (or Manage Nodes and Clouds) and click **New Node**  
 • Name the agent. Enter a descriptive name (such as agent2_podman), select **Permanent Agent**, and click **Create**  
@@ -62,10 +61,10 @@ podman run -d --name agent2_podman --restart unless-stopped --init -v jenkins-ag
 
 > [!NOTE]
 > Usefull Podman commands:  
-> podman ps       # This command is used to list the running containers  
-> podman ps -a    # This command is used to show all the running and exited containers  
-> podman stop <container-name> # This command stops a running container  
-> podman rm <container-name>   # This command is used to delete a stopped container  
+> ```podman ps```      # list the running containers  
+> ```podman ps -a```   # This command is used to show all the running and exited containers  
+> ```podman stop <container-name>``` # stops a running container  
+> ```podman rm <container-name>```   # delete a stopped container  
 > ```podman start <container-name / container-id>```  # start the container
 
 > [!NOTE]
