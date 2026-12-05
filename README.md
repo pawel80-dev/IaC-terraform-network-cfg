@@ -42,7 +42,7 @@ podman exec -it ace230f99924 gitlab-runner register \
 
 > [!NOTE]
 > Fix DNS issue  
-> Find a Path to **config.toml** file  
+> Find a Path to **config.toml** file for **gitlab-runner** container  
 > ```podman inspect -f '{{ range .Mounts }}{{ if eq .Destination "/etc/gitlab-runner" }}{{ .Source }}{{ end }}{{ end }}' gitlab-runner```  
 > Edit the file  
 > ```sudo nano /home/pawel/.local/share/containers/storage/volumes/gitlab-runner-config/_data/config.toml```  
