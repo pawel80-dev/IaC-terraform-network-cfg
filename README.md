@@ -40,6 +40,13 @@ podman exec -it ace230f99924 gitlab-runner register \
   --description "podman-runner1"
 ```  
 
+> [!NOTE]
+> Fix DNS issue  
+> ```  
+>[runners.docker]  
+>    extra_hosts = ["gitlab.homelab.com:192.168.12.105"]  
+>```  
+
 ## Jenkins  
 Grant Jenkins access to GitLab projects:  
 [Create a group access token](https://docs.gitlab.com/user/group/settings/group_access_tokens/#create-a-group-access-token/)  
