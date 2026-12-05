@@ -5,7 +5,7 @@ Based on [Network as Code IOS-XE](https://netascode.cisco.com/docs/start/iosxe/i
 ![alt text](drawings/jenkins_pipeline_v03.png)  
 *NaC: generic design*  
 
-## Add GitLab runner   
+## GitLab runner   
 ### Download and start a Podman container (GitLab runner)  
 Below command activates Podman's API socket for your current non-root user and sets it to start automatically when you log in  
 ```
@@ -23,6 +23,7 @@ podman run -d \
   docker.io/gitlab/gitlab-runner:latest
 ```  
 ### GitLab runner registration  
+[Registering runners](https://docs.gitlab.com/runner/register/)  
 Use a self-signed certificate from GitLab instance  
 ```
 podman exec ace230f99924 sh -c 'mkdir -p /etc/gitlab-runner/certs && openssl s_client -showcerts -connect gitlab.homelab.com:443 </dev/null 2>/dev/null | openssl x509 -outform PEM > /etc/gitlab-runner/certs/gitlab.homelab.com.crt'
