@@ -11,6 +11,12 @@ Grant Jenkins access to GitLab projects:
 GitLab <-> Jenkins, webhook integration
 [Configure GitLab project](https://docs.gitlab.com/integration/jenkins/)  
 
+
+## Add GitLab runner   
+### Download and start a Podman container (GitLab runner)  
+Below command activates Podman's API socket for your current non-root user and sets it to start automatically when you log in  
+```systemctl --user enable --now podman.socket```  
+
 ## Add Jenkins agent as Podman container:  
 • Navigate to Nodes. Go to **Manage Jenkins > Nodes** (or Manage Nodes and Clouds) and click **New Node**  
 • Name the agent. Enter a descriptive name (such as agent2_podman), select **Permanent Agent**, and click **Create**  
