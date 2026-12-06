@@ -1,6 +1,7 @@
 # IaC-terraform-network-cfg  
-
-Based on [Network as Code IOS-XE](https://netascode.cisco.com/docs/start/iosxe/introduction/)  
+Below is an infra automation framework, based on [Network as Code IOS-XE](https://netascode.cisco.com/docs/start/iosxe/introduction/) documentation.  
+### Agent/runners  
+One option is to run a specific container per task, which would require an official container registry. Another option is to build a custom Docker/Podman image with all the tools we need.    
 
 ![alt text](drawings/gitlab_pipeline_v05.png)  
 *NaC: generic design*  
