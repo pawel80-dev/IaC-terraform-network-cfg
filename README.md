@@ -73,16 +73,16 @@ podman run -d --name agent2_podman --restart unless-stopped --init -v jenkins-ag
 ```  
 
 > [!NOTE]
+> Gitlab: check Webhooks send to Jenkins  
+> Jenkins: check Triggers  
+
+> [!NOTE]
 > Usefull Podman commands:  
 > ```podman ps```      # list the running containers  
 > ```podman ps -a```   # This command is used to show all the running and exited containers  
 > ```podman stop <container-name>``` # stops a running container  
 > ```podman rm <container-name>```   # delete a stopped container  
-> ```podman start <container-name / container-id>```  # start the container
-
-> [!NOTE]
-> Gitlab: check Webhooks send to Jenkins  
-> Jenkins: check Triggers  
+> ```podman start <container-name / container-id>```  # start the container  
 
 Tools:
 - Github (single source of truth)  
@@ -90,4 +90,4 @@ Tools:
 - GitLab runner (Podman container) 
 - Terraform provider for IOS-XE  
 - [Terraform Network-as-Code Cisco IOS-XE Module](https://github.com/netascode/terraform-iosxe-nac-iosxe)
-- Terraform cloud (for Terraform state)
+- ~~Terraform cloud (for Terraform state)~~
