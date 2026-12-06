@@ -1,24 +1,24 @@
-stages:
-  - build
-  - test
-  - deploy
+# stages:
+#   - build
+#   - test
+#   - deploy
 
-# include:
-#   - component: gitlab.com/components/opentofu/validate-plan-apply@<VERSION>
-#     inputs:
-#       version: <VERSION>
-#       opentofu_version: <OPENTOFU_VERSION>
-#       root_dir: terraform/
-#       state_name: production
+include:
+  - component: gitlab.com/components/opentofu/validate-plan-apply@<VERSION>
+    inputs:
+      version: <VERSION>
+      opentofu_version: <OPENTOFU_VERSION>
+      root_dir: terraform/
+      state_name: production
 
-# stages: [validate, build, deploy]
+stages: [validate, build, deploy]
 
 
-run_python_and_tf:
-  stage: test
-  script:
-    # - python --version
-    - terraform --version
+# run_python_and_tf:
+#   stage: test
+#   script:
+#     - python --version
+#     - terraform --version
 
 
 # build-job:
