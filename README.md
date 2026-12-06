@@ -2,7 +2,7 @@
 
 Based on [Network as Code IOS-XE](https://netascode.cisco.com/docs/start/iosxe/introduction/)  
 
-![alt text](drawings/gitlab_pipeline_v04.png)  
+![alt text](drawings/gitlab_pipeline_v05.png)  
 *NaC: generic design*  
 
 ## GitLab runner   
