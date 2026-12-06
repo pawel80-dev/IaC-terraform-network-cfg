@@ -3,18 +3,36 @@ stages:
   - test
   - deploy
 
-build-job:
-  stage: build
-# add the tag in GitLab instace for specific runner
-  tags:
-    - on-prem-runner
+# include:
+#   - component: gitlab.com/components/opentofu/validate-plan-apply@<VERSION>
+#     inputs:
+#       version: <VERSION>
+#       opentofu_version: <OPENTOFU_VERSION>
+#       root_dir: terraform/
+#       state_name: production
+
+# stages: [validate, build, deploy]
+
+
+run_python_and_tf:
+  stage: test
   script:
-    - echo "Compiling the code..."
-    - mkdir -p build
-    - echo "app binary" > build/app.txt
-  artifacts:
-    paths:
-      - build/
+    - python --version
+    - terraform --version
+
+
+# build-job:
+#   stage: build
+# # add the tag in GitLab instace for specific runner
+#   tags:
+#     - on-prem-runner
+#   script:
+#     - echo "Compiling the code..."
+#     - mkdir -p build
+#     - echo "app binary" > build/app.txt
+#   artifacts:
+#     paths:
+#       - build/
 
 # test-job:
 #   stage: test
