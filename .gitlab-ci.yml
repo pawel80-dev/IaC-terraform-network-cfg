@@ -4,14 +4,21 @@
 #   - deploy
 
 include:
-  - component: gitlab.com/components/opentofu/validate-plan-apply@<VERSION>
+  - component: codebase.helmholtz.cloud/components/opentofu/full-pipeline@3.3.0
     inputs:
-      version: <VERSION>
-      opentofu_version: <OPENTOFU_VERSION>
-      root_dir: terraform/
-      state_name: production
+      opentofu_version: 1.10.6
 
-stages: [validate, build, deploy]
+stages: [validate, test, build, deploy, cleanup]
+
+# include:
+#   - component: gitlab.com/components/opentofu/validate-plan-apply@<VERSION>
+#     inputs:
+#       version: <VERSION>
+#       opentofu_version: 1.10.6
+#       root_dir: terraform/
+#       state_name: production
+
+# stages: [validate, build, deploy]
 
 
 # run_python_and_tf:
