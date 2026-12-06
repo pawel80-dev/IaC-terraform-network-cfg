@@ -17,7 +17,7 @@ stages:
 run_python_and_tf:
   stage: test
   script:
-    - python --version
+    # - python --version
     - terraform --version
 
 
