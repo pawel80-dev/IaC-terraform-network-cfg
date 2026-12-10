@@ -2,7 +2,7 @@ include:
   - component: $CI_SERVER_FQDN/components/opentofu/full-pipeline@5.3.0
     inputs:
       opentofu_version: 1.13.10
-      root_dir: terraform/
+      root_dir: /
 
 stages: [validate, test, build, deploy, cleanup]
 

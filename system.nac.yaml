@@ -1,0 +1,8 @@
+iosxe:
+  devices:
+    - name: router1
+      host: 192.168.12.21
+      configuration:
+        system:
+          hostname: RTR1
+

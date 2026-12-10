@@ -41,6 +41,25 @@ podman exec -it ace230f99924 gitlab-runner register \
   --description "podman-runner1"
 ```  
 
+## Terraform / OpenTofu  
+
+```
+!
+netconf-yang
+!
+username admin privilege 15 secret <MY_PASSWORD>
+!
+interface GigabitEthernet1
+ ip address 192.168.12.21 255.255.255.0
+ negotiation auto
+!
+line vty 0 4
+ login local
+ transport input ssh
+!
+```
+
+
 > [!NOTE]
 > Fix DNS issue  
 > Find a Path to **config.toml** file for **gitlab-runner** container  
@@ -89,6 +108,7 @@ Tools:
 - Github (single source of truth)  
 - GitLab (on-premise) 
 - GitLab runner (Podman container) 
-- Terraform provider for IOS-XE  
+- OpenTofu / Terraform provider for IOS-XE  
 - [Terraform Network-as-Code Cisco IOS-XE Module](https://github.com/netascode/terraform-iosxe-nac-iosxe)
+- OpenTofu v1.13.11
 - ~~Terraform cloud (for Terraform state)~~
