@@ -6,3 +6,12 @@ iosxe:
         system:
           hostname: RTR1
 
+        interfaces:
+          loopbacks:
+            - id: 11
+              description: "*** TEST ***"
+              shutdown: false
+              # vrf_forwarding: "Mgmt-intf"
+              ipv4:
+                address: "1.2.3.4"
+                address_mask: "255.255.255.255"
