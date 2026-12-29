@@ -108,7 +108,7 @@ Tools:
 - Github (single source of truth)  
 - GitLab (on-premise) 
 - GitLab runner (Podman container) 
-- OpenTofu / Terraform provider for IOS-XE  
+- Terraform provider for IOS-XE  
 - [Terraform Network-as-Code Cisco IOS-XE Module](https://github.com/netascode/terraform-iosxe-nac-iosxe)
 - OpenTofu v1.13.11
 - ~~Terraform cloud (for Terraform state)~~
