@@ -1,17 +1,21 @@
-iosxe:
-  devices:
-    - name: router1
-      host: 192.168.12.21
-      configuration:
-        system:
-          hostname: RTR1
+# iosxe:
+#   devices:
+#     - name: router1
+#       host: 192.168.12.21
+#       configuration:
+#         system:
+#           hostname: RTR1
 
-        interfaces:
-          loopbacks:
-            - id: 11
-              description: "*** TEST ***"
-              shutdown: false
-              # vrf_forwarding: "Mgmt-intf"
-              ipv4:
-                address: "1.2.3.4"
-                address_mask: "255.255.255.255"
+#         interfaces:
+#           loopbacks:
+#             - id: 11
+#               description: "*** TEST ***"
+#               shutdown: false
+#               # vrf_forwarding: "Mgmt-intf"
+#               ipv4:
+#                 address: "1.2.3.4"
+#                 address_mask: "255.255.255.255"
+
+# For offline-modules
+iosxe:
+  devices: []

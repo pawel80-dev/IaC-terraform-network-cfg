@@ -3,7 +3,7 @@ Below is an infra automation framework, based on [Network as Code IOS-XE](https:
 ### Agent/runners  
 One option is to run a specific container per task, which would require an official container registry. Another option is to build a custom Docker/Podman image with all the tools we need.    
 
-![alt text](drawings/gitlab_pipeline_v07.png)  
+![alt text](drawings/gitlab_pipeline_v08.png)  
 *NaC: generic design*  
 
 ## GitLab runner   
@@ -107,8 +107,8 @@ podman run -d --name agent2_podman --restart unless-stopped --init -v jenkins-ag
 Tools:
 - Github (single source of truth)  
 - GitLab (on-premise) 
-- GitLab runner (Podman container) 
-- Terraform provider for IOS-XE  
-- [Terraform Network-as-Code Cisco IOS-XE Module](https://github.com/netascode/terraform-iosxe-nac-iosxe)
+- GitLab runner (Podman container)  
 - OpenTofu v1.13.11
+- Terraform/OpenTofu providers: iosxe, utils, local 
+- [Terraform Network-as-Code Cisco IOS-XE module v.1.0.0](https://github.com/netascode/terraform-iosxe-nac-iosxe)
 - ~~Terraform cloud (for Terraform state)~~
