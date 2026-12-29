@@ -3,7 +3,7 @@ Below is an infra automation framework, based on [Network as Code IOS-XE](https:
 ### Agent/runners  
 One option is to run a specific container per task, which would require an official container registry. Another option is to build a custom Docker/Podman image with all the tools we need.    
 
-![alt text](drawings/gitlab_pipeline_v05.png)  
+![alt text](drawings/gitlab_pipeline_v07.png)  
 *NaC: generic design*  
 
 ## GitLab runner   
