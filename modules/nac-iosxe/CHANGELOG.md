@@ -1,0 +1,167 @@
+## Unreleased
+
+- Fix `wireless.security_dot1x_max_login_ignore_identity_response: false` being sent as null, so the controller kept its default (`true`) and `no wireless security dot1x max-login-ignore-identity-response` could not be configured. `false` and `true` are now both sent as set; without the attribute the controller keeps its default
+- Add AP locations (`wireless.ap_locations`: `ap location name` with description, policy, site and RF tags and the APs by Ethernet MAC in dotted, colon or hyphen form) using the new `iosxe_wireless_ap_location` resource, and `wireless.ap_tag_persistency` (`ap tag persistency enable`) on `iosxe_wireless_apf`
+- Add `load` (`load <0-1000>`) to `wireless.site_tags` using the `iosxe_wireless_site_tag` resource; `load: 0`, the device default, which the controller omits from get-config, is sent as null so the plan stays clean
+- Fix removing a VRF that another resource still references (for example `interfaces.nves[].vni_vrfs[].vrf`): the VRF is now deleted after the referencing resource is updated, instead of first, which IOS-XE rejected with "VRF must be created 1st, deleted last". Run one apply with this version (no changes needed) before removing the VRF, so the new deletion order is recorded in the state. With `device_transaction = true` the VRF is deleted after the commit and stays uncommitted, so remove the references to the VRF in one apply and the VRF in a second apply
+- Add `autoqos_mode`, `ipv4_dhcp_required`, `ipv4_arp_proxy`, `radius_profiling`, `accounting_interim`, `exclusionlist`, `multicast_vlan`, `ipv6_flow_monitors_input`, `ipv6_flow_monitors_output`, `service_policy_client_input` and `service_policy_client_output` to `wireless.policy_profiles` using the `iosxe_wireless_policy_profile` resource. Policy profiles now depend on flow monitors, policy-maps, AAA accounting lists and ACLs, so a referenced flow monitor, policy-map, accounting list or ACL is created first and destroyed last
+- Add `method_authentication` (`method authentication`) and `method_authorization` (`method authorization`) to `wireless.mesh_profiles` using the `iosxe_wireless_mesh_profile` resource
+- Add `wireless.ap_tags` (`ap <mac>` with `policy-tag`, `site-tag` and `rf-tag`) using the `iosxe_wireless_ap_tags` resource, `wireless.ap_filters` (`ap filter name` with `ap name-regex`, `tag policy|site|rf` and `ap filter priority`) using the `iosxe_wireless_ap_filter` and `iosxe_wireless_ap_filter_priority` resources, and `wireless.tag_source_priorities` (`ap tag-source-priority <2-3> source <filter|ap>`) using the `iosxe_wireless_ap_tag_source_priority` resource. AP MACs are accepted in dotted, colon or hyphen form, and only the APs listed are managed. An AP tag set to its built-in default name is sent as null. Removing `tag_source_priorities` restores the factory order
+- Add the global RRM settings to `wireless.dot11_bands` (`rrm_group_mode`, `rrm_channel_dca_anchor_time`, `rrm_channel_dca_interval`, `rrm_channel_dca_sensitivity`, `dca_channels_allowed`, `dca_channels_excluded`, `rrm_channel_dca_chan_width`, `rrm_channel_dca_chan_width_max`, `rrm_channel`, `rrm_channel_cleanair_event`, `rrm_channel_zero_wait_dfs`, `rrm_txpower`, `rrm_txpower_max`, `rrm_txpower_min`, `rrm_tpc_tpcv1_chan_aware`, `rrm_coverage`, `rrm_monitor_measurement`) using the new `iosxe_wireless_rrm` and `iosxe_wireless_rrm_group` resources and `iosxe_wireless_rf_profile_default` and `iosxe_wireless_dot11_band`; `rrm_channel` is an explicit set: when present, each listed input (`load`, `foreign`, `noise`) is turned on and every other one off
+- Add Media Stream and global multicast to `wireless`: `media_stream_multicast_direct` and `media_stream_groups` (`wireless media-stream`) using the new `iosxe_wireless_media_stream` and `iosxe_wireless_media_stream_group` resources (changing the `start_ip` or `end_ip` of a group recreates that group, because the controller does not allow its range to be changed), `multicast`, `multicast_group`, `multicast_non_ip` and `broadcast` (`wireless multicast`, `wireless broadcast`) on `iosxe_wireless_general`, and the per-band `media_stream_multicast_direct`, `media_stream_multicast_direct_admission_besteffort`, `media_stream_video_redirect`, `cac_media_stream_acm` and `cac_media_stream_max_bandwidth` on `wireless.dot11_bands`
+- Add the controller-wide C9800 wireless settings to `wireless` (`country`, `rf_network`, `probe_limit*`, `load_balance_ap_method`, `client_onboarding_event`, `mgmt_via_wireless`, `ipv6_client`, `exclusionlist`, `security_dot1x_*`, `wps_mfp*`, `wps_rogue_network_assurance_enable`, `ap_upgrade_staggered*`, `ap_fra_interval`, `priming_controller`, `feature_usage_enable`, `nmsp_*`, `location_expiry_tags`, `network_assurance_*`) using the `iosxe_wireless_general`, `iosxe_wireless_apf`, `iosxe_wireless_country`, `iosxe_wireless_location`, `iosxe_wireless_rogue` and `iosxe_wireless_rfid` resources; listed countries are added to those already on the controller, removing an entry from `country` removes that country, and removing `country` altogether leaves the controller's countries configured, because it always keeps at least one. A country the data model never listed is not removed: list it first, then drop it
+- Add `wireless.dot11_bands` (`ap dot11 { 24ghz | 5ghz | 6ghz }`: EDCA, voice CAC, TSM, DTPC, CleanAir reporting and alarms, global data rates and RX-SOP threshold) using the `iosxe_wireless_dot11_band` and `iosxe_wireless_rf_profile_default` resources; destroying a band keeps its data rates as configured
+- Add VRRPv3 groups to `interfaces.ethernets`, `vlans`, `port_channels` and port-channel `subinterfaces` (`vrrp_v3`, one entry per group and address family: `vrrp <group> address-family ipv4|ipv6`) using the `iosxe_interface_vrrp` resource, which combines a group's IPv4 and IPv6 entries, and `system.fhrp_version_vrrp` (`fhrp version vrrp v2|v3`) using the `iosxe_fhrp` resource. VRRPv3 groups are created after the FHRP version, the interfaces and the track objects they use, and destroyed before them
+- Add `ip_ssh_server_algorithm_authentication`, `ip_ssh_server_algorithm_encryption`, `ip_ssh_server_algorithm_mac`, and `ip_ssh_server_algorithm_kex` module mappings for SSH server algorithm selection
+- Add `chd`, `channel_scan_defer_priority`, `dot11ax_target_waketime`, `dot11ax_twt_broadcast_support`, `media_stream_multicast_direct` and `multicast_buffer` to `wireless.wlan_profiles` using the `iosxe_wireless_wlan_profile` resource. `channel_scan_defer_priority` lists every priority that defers scanning: priorities 5 and 6 are on by default and are turned off when they are not listed
+- Add `wireless.multi_bssid_profiles` (`wireless profile multi-bssid` with description and the `dot11ax` and `dot11be` feature lists) using the `iosxe_wireless_multi_bssid_profile` resource. When `dot11ax` or `dot11be` is given, the listed features are enabled and the other features in that list are disabled; without it the device keeps its defaults. The built-in `default-multi-bssid-profile` can be listed to edit it and is never deleted
+- Add WLAN advanced security, band restriction and roaming options to `wireless.wlan_profiles` using the `iosxe_wireless_wlan_profile` resource: `security_wpa`, `security_wpa_wpa2`, `security_pmf` (`mandatory`, `optional`), `radio_policy` (`24ghz`, `5ghz`, `6ghz`), `bss_transition`, `bssmaxidle`, `dms`, `assisted_roaming_neighbor_list` and `okc`, and the `dot1x-sha256`, `owe`, `suiteb`, `suiteb-192`, `sae-ext-key` and `ft-sae-ext-key` tokens in `security_wpa_akm`
+- Add RF profile channel, RX-SOP and 6 GHz options to `wireless.rf_profiles` using the `iosxe_wireless_rf_profile` resource: `high_density_rx_sop_threshold`, `high_density_rx_sop_threshold_custom`, `dca_channels_excluded` (`channel remove`), `channel_foreign`, `channel_chan_width`, `channel_zero_wait_dfs`, `channel_chan_width_minimum`, `channel_chan_width_maximum`, `channel_psc`, `dot11ax_multi_bssid_profile`, `dot11ax_6ghz_discovery` and `dot11ax_bcast_probe_response_time_interval`. A value equal to its YANG default is sent as null, like the existing RF profile settings
+- Add `cisco_dna_grpc` (`cisco-dna grpc`), `sensor_environment` (`sensor environment <type>` with `no shutdown`), `preferred_mode` and `packet_capture` to `wireless.ap_join_profiles` using the `iosxe_wireless_ap_join_profile` resource, and `wireless.ap_packet_capture_profiles` (`wireless profile ap packet-capture`) using the `iosxe_wireless_ap_packet_capture_profile` resource. A sensor type left out of `sensor_environment` is written without a state, so a new entry stays shut down and a sensor this configuration enabled earlier is shut down; a sensor enabled outside this configuration is not changed. `preferred_mode: disable` removes only a preferred mode this configuration set. Without `sensor_environment` the device keeps its sensor settings
+- Add `aaa.privilege_command_mappings` (`privilege <mode> level <level> <command>`) using the `iosxe_privilege` resource, one resource per device and mode. Any change to a mode's mappings recreates the mode, and removed commands return to their default level
+- Add `wireless.mobility` (`wireless mobility` group name, MAC address, group keepalive interval and count, DSCP, and `group_members` peers) using the `iosxe_wireless_mobility` resource. Policy profiles now depend on it, so a profile's `mobility_anchors` are created after their mobility peers and removed before them
+- Add `trap_threshold_utilization` (`trap-threshold utilization`) to `wireless.rf_profiles` using the `iosxe_wireless_rf_profile` resource; the device default (80) is sent as null, like the other RF profile thresholds
+- Fix a perpetual diff on `snmp_server.groups[].v3_security_levels[]` with `access_acl_name`, `access_standard_acl` or `access_ipv6_acl`, and the extra `snmp-server group <name> v3 <level>` line left beside an entry with `context_node`: entries with `context_node` are now configured through the provider's `v3_security_context` list, and entries without it through `v3_security`, which IOS-XE 17.15 stores in separate lists. Requires terraform-provider-iosxe 1.3.0, the minimum provider version is now 1.3.0
+- Fix `vrfs[].address_family_ipv4: false` (and `address_family_ipv6: false`) enabling the address family: a bare boolean (which the schema rejects; use `enable`) is now used as given instead of always enabling the address family. An object without `enable` still enables it
+- Fix `line.consoles` and `line.vtys` with `transport_output` failing to plan (`Invalid index`): the protocols other than `all` and `none` are now passed to the provider as a list, in the order given, so more than one protocol (for example `transport output telnet ssh`) can be configured
+- Fix `policy.class_maps[].match.activated_service_templates` failing to plan (`service_name` is required): the schema defines it as a list of service template names, which are now mapped to `service_name`
+- Order `wireless.management_interface_type: Loopback` explicitly: the wireless management interface now depends on `iosxe_interface_loopback`, so the loopback is created before the WMI points at it and the WMI is removed before the loopback
+- Fix a perpetual diff on `wireless.wlan_profiles` with `wmm: allowed`, the device default: `wmm` is now sent as null, like the default FT mode and PSK format
+- Fix a perpetual diff on `wireless.ap_join_profiles` when `country` is `unconfigured`, `ntp_ip`, `syslog_host`, `capwap_backup_primary_ip` or `capwap_backup_secondary_ip` is set to its device default (`0.0.0.0`, `255.255.255.255`), or `description`, `capwap_backup_primary_name` or `capwap_backup_secondary_name` is empty: the value is now sent as null, like the other defaulted profile settings
+- Fix a VLAN with `vni` (or another `vlan configuration` setting) staying on the device after it is removed from `vlan.vlans`: `vlan configuration` is now deleted before the VLAN. Terraform stores the new order in the state on the next apply, so run one apply with this version (no changes needed) before removing a VLAN that was created with an earlier version
+- Fix a perpetual diff on `wireless.policy_profiles` when `session_timeout`, `idle_timeout` or `exclusionlist_timeout` is set to its device default: the value is now sent as null, like the AP join profile settings
+- Fix a perpetual diff on `wireless.ap_join_profiles` when `capwap_timers_fast_heartbeat_timeout`, `capwap_timers_primed_join_timeout`, `statistics_ap_system_monitoring_alarm_hold_time`, `statistics_ap_system_monitoring_alarm_retransmit_time`, `statistics_ap_system_monitoring_cpu_threshold` or `statistics_ap_system_monitoring_mem_threshold` is set to its device default: the value is now sent as null, like the other defaulted profile settings
+- Add 802.1X/MAB/WebAuth authentication order and priority (`authentication_order_*`, `authentication_priority_*`) and authentication event fail action (`authentication_event_fail_action_authorize_vlan`, `authentication_event_fail_action_next_method`) to `interfaces.ethernets[].network_access_control` using the `iosxe_interface_ethernet` resource
+- Add `aaa.eap_profiles` (`eap profile`) using the `iosxe_eap_profile` resource and `policy.parameter_map_webauth_global` (`parameter-map type webauth global` virtual IPv4/IPv6 address) using the `iosxe_parameter_map_webauth_global` resource; configuring the global web authentication parameter map converts the device to IBNS 2.0
+- Write the rendered data model to `model.yaml` by default (`write_model_file`), with a header marking it as generated; set `write_model_file = ""` to disable
+- Add `stage` attribute to CLI templates (`iosxe.templates[].stage`, `iosxe.devices[].cli_templates[].stage`) to apply CLI templates before (`pre`) or after (`post`, default) the modeled configuration
+- Fix tunnel `ip_nhrp_maps` failing to plan with provider 1.2.0 (`attribute "nbma_ipv4s" is required`): each entry's `nbma_ipv4` is now wrapped into the provider's `nbma_ipv4s` list. The data model is unchanged
+- BREAKING CHANGE: Rename the parameter-map type inspect data model key from `policy.parameter_maps` to `policy.parameter_maps_inspect` to match the nac-iosxe schema (the previous key was never accepted by the schema)
+- Add `tunnel_protection_ipsec_profile_legacy` and IS-IS (`isis.area_tag`, `ip router isis <tag>`) to `interfaces.tunnels`
+- Add `iosxe_crypto_gdoi` resource mapping for GET VPN GDOI group configuration (`crypto gdoi group`), including key server (server local address, rekey, SA IPsec, redundancy, PFS, G-IKEv2) and group member (client protocol gdoi/gikev2, bypass-policy, PFS, fail-close revert, recovery-check interval, registration interface, rekey encryption/hash ciphers, transform-sets, transport-encrypt-key, status active-sa track)
+- Add `iosxe_crypto_map_gdoi` resource mapping for GET VPN crypto map GDOI binding (`crypto map <name> <seq> gdoi / set group <group>`)
+- Add PKI certificate authentication support to `crypto.ikev2.profiles`: `authentication_local_rsa_sig`, `authentication_remote_rsa_sig`, `authentication_local_ecdsa_sig`, `authentication_remote_ecdsa_sig`, `pki_trustpoints` (list with `name` and `uses`), and `match_certificate_maps`
+- Add EIGRP `af_interfaces` (`af-interface <name>` with `passive-interface` and `split-horizon`) to `iosxe_eigrp` and `iosxe_eigrp_vrf`
+- Add `wireless.management_interface_type`/`management_interface_id` (C9800 `wireless management interface <name>`) using the `iosxe_wireless_system` resource
+- Add `wireless.mesh_profiles` (`wireless profile mesh`) using the `iosxe_wireless_mesh_profile` resource; AP join profiles now depend on mesh profiles
+- Add `wireless.site_tags` (`wireless tag site`) using the `iosxe_wireless_site_tag` resource
+- Add `wireless.ap_join_profiles` (`ap profile <name>`) using the `iosxe_wireless_ap_join_profile` resource
+- Add `wireless.rf_tags` (`wireless tag rf`) using the `iosxe_wireless_rf_tag` resource
+- Add `wireless.flex_profiles` (`wireless profile flex`) using the `iosxe_wireless_flex_profile` resource
+- Add `wireless.rf_profiles` (`ap dot11 <band> rf-profile`) using the `iosxe_wireless_rf_profile` resource
+- Add `wireless.policy_profiles` (`wireless profile policy`) and `wireless.policy_tags` (`wireless tag policy`) using the `iosxe_wireless_policy_profile` and `iosxe_wireless_policy_tag` resources
+- Add `wireless.wlan_profiles` (C9800 `wlan <name> <id> <ssid>`) using the `iosxe_wireless_wlan_profile` resource
+- Add interface IPv6 DHCP mappings (`ipv6.dhcp_servers`, `dhcp_client_pd`, `dhcp_client_pd_rapid_commit`, `dhcp_relay_destinations`, `dhcp_relay_trust`, `dhcp_relay_option_vpn`) to ethernet (including subinterfaces), loopback, VLAN, port-channel and tunnel interfaces
+- Add HSRP (`standby`) on ethernet, VLAN, port-channel, port-channel subinterface and BDI interfaces using the `iosxe_interface_hsrp` resource: `hsrp_version`, `hsrp_bfd`, `hsrp_delay_*`, `hsrp_mac_refresh`, `hsrp_use_bia*`, `hsrp_redirect_*` and the `hsrp` group list
+- Add `routing.ospfv3_processes` with `address_family_ipv4_vrfs` and `address_family_ipv6_vrfs` using the `iosxe_ospfv3`, `iosxe_ospfv3_address_family_ipv4_vrf` and `iosxe_ospfv3_address_family_ipv6_vrf` resources
+- Add `access_lists.ipv6` (`ipv6 access-list <name>`) using the `iosxe_access_list_ipv6` resource. Route maps, SNMP and PIM IPv6, which reference IPv6 ACLs by name, now depend on it
+- Add `monitor_sessions` (`monitor session <id> source|destination interface ...`) using the `iosxe_monitor_session` resource
+- Add EVPN instance `vlan_based.auto_route_target_legacy`, `route_target_legacy`, `route_target_both_legacy`, `route_target_import_legacy` and `route_target_export_legacy` mappings for the IOS-XE 17.12 single-value route-target YANG paths (obsolete in 17.15 and later)
+- Add `large_community_lists.expanded` (`ip large-community-list expanded <name> permit|deny <regex>`) using the `iosxe_large_community_list_expanded` resource
+- Add `snmp_server.trap_source_type`/`trap_source_id` (`snmp-server trap-source`), `traps.bgp_cbgp2_state_changes`, `traps.bgp_cbgp2_threshold_prefix`, `traps.ospfv3_errors_legacy` and `traps.ospfv3_state_change_legacy` mappings (the deprecated `snmp-server enable traps ospfv3` YANG path; prefer `traps.ospfv3_config_errors` and `traps.ospfv3_config_state_change`)
+- Fix `snmp_server.source_interface_informs_type` and `source_interface_traps_type` value `HundredGigabitEthernet` being ignored: the module compared against `HundredGigE`, which the schema does not accept
+- Add `logging.rate_limit` (`type`: `all` | `console` | `console-all`, `rate`, `except_severity`) for `logging rate-limit ... [except <severity>]`. `logging.rate_limit_all` is deprecated in favor of `rate_limit` with `type: all`, and still works when `rate_limit` is not set
+- Add BGP IPv6 unicast address family `aggregate_addresses`, `admin_distances`, `distance_bgp_external`/`_internal`/`_local` and `maximum_paths_ebgp`/`_ibgp` mappings
+- Add BGP `asnotation_dot` mapping (`bgp asnotation dot`) and pass `routing.bgp.as_number` to the provider as a string so asdot values such as `64111.56369` are accepted
+- Add `interface_name`, `interface_protocol` and `interface_routing` mappings to `system.track_objects` for interface object tracking (`track <n> interface <name> line-protocol | ip routing | ipv6 routing`)
+- Add EIGRP `stub_connected` and `stub_summary` mappings to `iosxe_eigrp` and `iosxe_eigrp_vrf` for `eigrp stub connected` and `eigrp stub summary`
+- Require `CiscoDevNet/iosxe` provider `>= 1.2.0`, the first release with the NHRP NHS-NBMA and multicast map attributes used by the tunnel interface mappings. Run `terraform init -upgrade` to pick it up
+- Add `nbma_ipv4` to tunnel `ip_nhrp_nhs` entries (wrapped into the provider's `nbma_ipv4s` list) and add `ip_nhrp_map_multicast_dynamic` and `ip_nhrp_map_multicast_nbma_ipv4` tunnel interface mappings
+- Add EVPN profile `re_originate_route_type5` mapping for L2VPN EVPN profile route-type 5 re-origination
+- Fix static route resources missing a dependency on ethernet subinterfaces defined under `interfaces.ethernets[].subinterfaces`
+- Fix EIGRP resources missing dependencies on `iosxe_system`, `iosxe_vrf`, and interface resources, which caused `%Must enable IP routing first` when `system.ip_routing` was enabled in the same apply
+- Fix `bridge_domain` member_interfaces `service_instances` attribute name (was incorrectly `service_instance` singular, causing the provider to silently drop the service-instance binding)
+
+## 1.0.0
+
+- BREAKING CHANGE: Consolidate the `license.accept_agreement`, `license.accept_end`, and `license.accept_user` provider mappings into a single `license.accept_eula` attribute
+- BREAKING CHANGE: Remove obsolete `license.feature_name`, `license.feature_port_bulk`, `license.feature_port_onegig`, `license.feature_port_b_6xonegig`, and `license.feature_port_tengig` attribute mappings
+- BREAKING CHANGE: Rename AAA policy-map event actions `authenticate_using_aaa_authc_list`/`authenticate_using_aaa_authz_list` to `..._legacy`, and add support for `authenticate_using_authc_list`, `authenticate_using_authz_list`, and `authenticate_using_aaa_config`
+- Add IS-IS module support for ethernet, VLAN, port-channel, and port-channel subinterfaces
+- Add module support for additional policy-map features
+- Add support for disabled VLANs in spanning-tree configuration
+- Add spanning-tree VLAN range support, expanding `vlans.ranges` into individual per-VLAN provider entries
+- Add port-channel and tunnel interface support to `interface_groups`
+- Add PIM support for tunnel interfaces
+- Add BGP BMP server support
+- Add IPv4 and IPv6 flow monitor support for tunnel interfaces
+- Add device-tracking (global and policy) module support
+- Add flow monitor support for port-channel interfaces and subinterfaces
+- Add IP SFTP username/password resource support
+- Add `bfd`, `dead_interval`, `hello_interval`, `mtu_ignore`, and `priority` mappings to tunnel OSPFv3 interfaces
+- Add FQDN object-group module support and extended ACL FQDN-group references
+- Add range expansion support for ethernet and port-channel interfaces
+- Add SHA-2 authentication mapping for SNMPv3 users
+- Add `match_result_type_success` to the class-map resource
+- Add `address_dhcp` mapping for all interface types
+- Add zone-based firewall module support (class-map type inspect, policy-map type inspect, parameter-maps, zone security, and zone-pair security)
+- Add `additional_equal_ports` support to access-list source entries
+- Add IPv6 prefix-list module support and fix BGP IPv6 neighbor route-maps
+- Add `mtu`/`ip_mtu` to port-channel, loopback, VLAN, port-channel subinterface, and BDI resources
+- Add `evpn_ethernet_segments_legacy` to port-channel interfaces
+- Add `relay_bootp_ignore` to the DHCP module
+- Add route-map and metric support to BGP redistribute connected/static
+- Add lifetime and interface attributes to the crypto module
+- Add `key_chain` module support
+- Add `iosxe_dhcp_pool` module support
+- Add `iosxe_ipv6_local_pool` and IPv6 DHCP pool module support
+- Add OSPF `non_passive_interfaces` module support
+- Add `bandwidth`, tunnel bandwidth, and service-policy attributes to tunnel interfaces
+- Add `match_access_group_index` support for numbered ACLs in class-maps
+- Add `service_policy` pass-through for policy-map actions
+- Add OSPF authentication attributes to interface resources
+- Add password attributes to `line_aux` entries
+- Add ethernet subinterface locals and resources
+- Add `interface_group_policy` for merge/replace control
+- Wire spanning-tree portfast and BPDU-guard attributes for port-channel interfaces
+- Add switchport voice VLAN support to the interface module
+- Add OSPF redistribute options, distribute-list, and default-information-originate support
+- Add StackWise Virtual module support
+- Add the AAA authorization console attribute
+- Add power redundancy and automatic line-card recovery support to the system module
+- Add `mac_address_table_aging_time` to the system module
+- Add switch provisioning module support
+- Add QoS module support (`queue-softmax-multiplier`)
+- Add service object-group module support
+- Add BGP TCP-AO support to BGP neighbors and peer-session templates
+- Add uRPF attributes to interface resources
+- Add NHRP and GRE multipoint tunnel support
+- Add EIGRP named-mode module resources
+- Add `iosxe_interface_vrrp_v2` module support
+- Add username/password passthrough to the provider block
+- Fix `trunk_allowed_vlans` handling in templates
+- Work around SNMP host idempotency drift caused by the write-only `community_or_user` attribute
+- Add missing CTS dependency ordering
+- Fix MPLS YAML data lookup paths to match schema attribute names
+- Fix HCL construction of OSPF areas for port-channel interfaces
+- Add `depends_on` for the IPsec profile in the tunnel interface resource
+- Fix `aaa_authentication.enable_defaults_legacy` failing on IOS-XE 17.12.x
+- Fix the `eui_64` attribute to match the schema and provider resource definition
+- Normalize `accounting.connections` to never set a default leaf
+- Fix AAA dot1x methods index mapping and attribute handling
+- Add missing `iosxe_vrf.vrf` dependency to `iosxe_snmp_server`
+- Remove a duplicate broadcast attribute from `accounting.commands`
+- Translate `port_security_aging_type` between the schema enum and the provider's boolean attribute
+- Fix VLAN key generation to use `filter.name` instead of `filter.word`
+- Add a system dependency to PIM interface resources
+- Remove interface dependencies from the system resource's `depends_on`
+- Fix missing dot1x and AAA dependencies in the ethernet interface resource
+- Gate `icmp_msg_code` on a numeric `icmp_message_type` to fix idempotency drift
+- Add missing `iosxe_vrf.vrf` dependency to `iosxe_aaa`
+- Remove the standalone `auto_qos_voip` mapping
+- Suppress the logging console mapping when `console_severity` is set
+- Remove unsupported `wait_start` attributes from AAA accounting
+- Add `depends_on` between ethernet sub-interfaces and their parent interfaces
+- Add a port-channel dependency to the ethernet resource's `depends_on`
+- Split nested class-maps into a separate resource for dependency ordering
+- Add `depends_on` for `zone_security` and `policy_map` in zone-pair security
+- Add `iosxe_flow_monitor` to the tunnel interface's `depends_on`
+- Add `depends_on` for the object-group referenced by extended access-list entries
+- Split `private_vlan_association` into a separate resource for dependency ordering
+- Order hierarchical service-policy references in policy-maps
+- Use a `descriptions` list instead of the obsolete `description` leaf in route-maps
+- Replace `keys(int)` with `try()` for dynamic type compatibility in interface resources
+
+## 0.1.0
+
+- Initial release

@@ -1,0 +1,11 @@
+{
+  "archives": {
+    "linux_amd64": {
+      "hashes": [
+        "h1:Mem7GU8Vn2x5rJWjlZEHuSha+H4i7P0zL4ogFRtogF8=",
+        "zh:3c7adee558eae6bb2a52f97400fa270d24fbc4d17eec5f784fd5386bafdf70ee"
+      ],
+      "url": "terraform-provider-utils_2.9.0_linux_amd64.zip"
+    }
+  }
+}

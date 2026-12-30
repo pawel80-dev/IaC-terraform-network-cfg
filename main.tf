@@ -21,7 +21,7 @@
 
 module "iosxe" {
   source  = "./modules/nac-iosxe"
-  version = ">= 1.0.0"
+  # version = ">= 1.0.0"
 
   yaml_files = ["system.nac.yaml"]
 }

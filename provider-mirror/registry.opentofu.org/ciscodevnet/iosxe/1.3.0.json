@@ -1,0 +1,11 @@
+{
+  "archives": {
+    "linux_amd64": {
+      "hashes": [
+        "h1:djIjAyZ+d7rJsSExOQhJ2IIUIJxJPJg3YYzMcMLr0YI=",
+        "zh:b349b7957f2dbe5b0eef2c597bc02b58e3ca5f04f2bcb5818e57f8637740dea3"
+      ],
+      "url": "terraform-provider-iosxe_1.3.0_linux_amd64.zip"
+    }
+  }
+}

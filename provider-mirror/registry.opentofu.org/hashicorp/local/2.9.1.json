@@ -1,0 +1,11 @@
+{
+  "archives": {
+    "linux_amd64": {
+      "hashes": [
+        "h1:XB4LDdYNfOISBFWdsj72LP1Edx6llgVNEArynhnP7Hs=",
+        "zh:5f25e3e5e58d516e3c81ef1ba712bdab3a40e45028bbb62c7ec98659a6dab65f"
+      ],
+      "url": "terraform-provider-local_2.9.1_linux_amd64.zip"
+    }
+  }
+}
