@@ -53,9 +53,9 @@ interface GigabitEthernet1
  ip address 192.168.12.21 255.255.255.0
  negotiation auto
 !
-line vty 0 4
- login local
- transport input ssh
+! line vty 0 4
+!  login local
+! transport input ssh
 !
 ```
 
